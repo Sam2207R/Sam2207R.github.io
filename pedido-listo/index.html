@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="author" content="Sam2207R">
+<meta name="description" content="¡Pedido Listo! — tragamonedas de práctica con temática de cocina peruana. Concepto, diseño y desarrollo: Sam2207R.">
+<!-- ¡Pedido Listo! © 2026 Sam2207R. Todos los derechos reservados. https://github.com/Sam2207R -->
+<title>¡Pedido Listo!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: loud, warm, funny Peruvian restaurant kitchen at rush hour
+   IDEA: a stainless-steel pass counter under a ticket rail, with azulejo tiles behind
+   PICTURE: tilted steel counter holding the 6x5 grid of glossy ingredients, paper tickets pinned above
+   COLOUR and TYPE: terracotta and teal azulejos, steel, chili red and lime accents; Lilita One display, Nunito body
+   LAYOUT: logo + HUD, ticket rail, 3D counter grid, chips + round bell button, stats */
+:root{color-scheme:light;--ink:#2a1a10;--cream:#fff7e8;--red:#e2362a;--lime:#7cc42b;--teal:#0f7c86;--gold:#ffc43a;--steel1:#eef2f4;--steel2:#9aa7ae;--paper:#fffdf6;--mut:#6b5646}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:16px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none;min-height:100vh;background-color:#f3ece0;
+ background-image:radial-gradient(ellipse at 50% -10%,rgba(255,236,200,.9),transparent 60%),linear-gradient(transparent 55%,rgba(80,40,10,.35)),
+ linear-gradient(#d8ccb6 2px,transparent 2px),linear-gradient(90deg,#d8ccb6 2px,transparent 2px),linear-gradient(90deg,#d8ccb6 2px,transparent 2px),
+ linear-gradient(#fbf7ef,#efe6d6);
+ background-size:auto,auto,64px 32px,64px 64px,64px 64px,auto;background-position:0 0,0 0,0 0,0 0,32px 32px,0 0;background-attachment:fixed}
+body::before{content:"";position:fixed;left:0;right:0;top:0;height:150px;z-index:-1;pointer-events:none;background:linear-gradient(transparent 82%,#7a1a10 82% 86%,transparent 86%),radial-gradient(circle at 50% 50%,#ffc43a 0 5px,transparent 6px) 0 0/44px 44px,conic-gradient(from 45deg,#0f7c86 0 25%,#fff7e8 0 50%,#0f7c86 0 75%,#fff7e8 0) 0 0/44px 44px;-webkit-mask:linear-gradient(#000 70%,transparent);mask:linear-gradient(#000 70%,transparent);opacity:.9}
+.steam{position:fixed;inset:0;z-index:-1;pointer-events:none}
+.wrap{max-width:680px;margin:0 auto;padding:clamp(10px,3vw,22px) 12px 28px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px}
+.logo svg{width:58px;height:58px;filter:drop-shadow(0 4px 0 rgba(0,0,0,.25))}
+h1{font:400 clamp(34px,8.5vw,54px)/.9 "Lilita One",sans-serif;margin:0;color:#fff;letter-spacing:.01em;-webkit-text-stroke:2px #7a1a10;paint-order:stroke fill;text-shadow:0 3px 0 #7a1a10,0 6px 0 #4a0c06,0 10px 14px rgba(0,0,0,.45);transform:rotate(-2deg)}
+h1 span{color:var(--gold)}
+.tag{font-weight:800;font-size:13px;background:var(--paper);border:2px solid #2a1a10;border-radius:999px;padding:3px 12px;box-shadow:0 3px 0 #2a1a10}
+.bar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.box{background:linear-gradient(var(--steel1),#cdd6db);border:2px solid #4a5a62;border-radius:14px;padding:6px 10px;text-align:center;box-shadow:inset 0 2px 0 #fff,0 4px 0 #4a5a62,0 8px 14px rgba(0,0,0,.25)}
+.box small{display:block;color:#4a5a62;font-size:12px;font-weight:800;text-transform:none}
+.box b{font:400 22px/1.15 "Lilita One",sans-serif;white-space:nowrap}
+.box.win b{color:var(--red)}
+.rail{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:16px 8px 8px;margin-bottom:12px;border-radius:12px;background:linear-gradient(#5a6a72,#3a464c);box-shadow:inset 0 2px 0 rgba(255,255,255,.25),0 6px 14px rgba(0,0,0,.35)}
+.rail::before{content:"";position:absolute;left:8px;right:8px;top:6px;height:6px;border-radius:4px;background:linear-gradient(#fff,#9aa7ae);box-shadow:0 2px 2px rgba(0,0,0,.4)}
+.rail .lbl{position:absolute;right:12px;top:-12px;background:var(--red);color:#fff;font:400 14px "Lilita One",sans-serif;padding:2px 10px;border-radius:8px;box-shadow:0 3px 0 #7a1a10}
+.tk{position:relative;background:var(--paper);border-radius:4px 4px 10px 10px;padding:8px 8px 6px;box-shadow:0 6px 10px rgba(0,0,0,.35);transform:rotate(var(--r,0deg));transition:transform .3s;border-top:6px dashed #e9dcc0;min-height:150px;display:flex;flex-direction:column;gap:4px}
+.tk::before{content:"";position:absolute;left:50%;top:-12px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#e2362a 45%,#7a1a10);box-shadow:0 2px 2px rgba(0,0,0,.4)}
+.tk h3{font:400 clamp(14px,3.4vw,18px)/1.05 "Lilita One",sans-serif;margin:2px 0 0;color:#7a1a10}
+.tk .rw{font-weight:900;font-size:13px;color:var(--teal)}
+.ig{display:grid;grid-template-columns:22px 1fr;gap:4px;align-items:center;font-size:12px;font-weight:800}
+.ig svg{width:22px;height:22px}
+.pb{height:9px;border-radius:6px;background:#eadfc8;overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.2)}
+.pb i{display:block;height:100%;background:linear-gradient(#a6e05a,#5aa01a);border-radius:6px;transition:width .5s}
+.pb.ok i{background:linear-gradient(#ffe07a,#e8a20a)}
+.tm{margin-top:auto;display:flex;align-items:center;gap:4px;font-size:12px;font-weight:900;color:var(--mut)}
+.tm.low{color:var(--red)}
+.tk.done{animation:serve .9s ease forwards}
+.tk.gone{animation:gone .7s ease forwards}
+.tk.new{animation:pin .45s cubic-bezier(.3,1.5,.6,1)}
+.stamp{position:absolute;inset:30% 4% auto;transform:rotate(-12deg);border:3px solid var(--red);color:var(--red);font:400 18px/1 "Lilita One",sans-serif;text-align:center;padding:4px;border-radius:8px;background:rgba(255,253,246,.9)}
+.stamp.ok{border-color:#2a8a2a;color:#2a8a2a}
+@keyframes serve{0%{transform:scale(1)}30%{transform:scale(1.08) rotate(2deg)}100%{transform:translateY(-30px) scale(.9);opacity:0}}
+@keyframes gone{to{transform:translateX(40px) rotate(14deg);opacity:0}}
+@keyframes pin{from{transform:translateY(-40px) rotate(-8deg);opacity:0}}
+.stage{perspective:1100px;padding:2px 0 16px}
+.counter{position:relative;transform:rotateX(9deg);transform-origin:50% 100%;padding:12px;border-radius:18px;background:linear-gradient(135deg,#f6f9fa,#b9c4ca 35%,#eef2f4 50%,#a3b0b7 70%,#dfe6e9);box-shadow:inset 0 2px 0 #fff,inset 0 -3px 0 rgba(0,0,0,.25),0 10px 0 #5f6d74,0 12px 0 #3c464b,0 30px 36px rgba(0,0,0,.5);transition:box-shadow .4s,background .4s}
+.counter.fs{background:linear-gradient(135deg,#ffd0b8,#e2362a 35%,#ff7a4a 50%,#b8201a 70%,#ff9a6a);box-shadow:inset 0 2px 0 #fff,0 10px 0 #7a1a10,0 0 50px rgba(255,90,40,.65),0 30px 36px rgba(0,0,0,.5)}
+.counter.hw{background:linear-gradient(135deg,#fff3c4,#e8b23a 35%,#ffd86a 50%,#b8800a 70%,#ffe69a);box-shadow:inset 0 2px 0 #fff,0 10px 0 #7a5208,0 0 50px rgba(255,196,58,.7),0 30px 36px rgba(0,0,0,.5)}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;border-radius:12px;padding:5px;aspect-ratio:6/5;background:#1e3236;box-shadow:inset 0 6px 14px rgba(0,0,0,.7)}
+.cell{position:relative;border-radius:10px;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 30%,#fffdf7,#efe3c8 70%);box-shadow:inset 0 -3px 0 rgba(120,80,30,.25),inset 0 2px 0 #fff,0 2px 0 rgba(0,0,0,.35)}
+.cell:nth-child(even){background:radial-gradient(ellipse at 50% 30%,#f6fbfb,#d6eeee 70%)}
+.cell svg{width:86%;height:86%;filter:drop-shadow(0 4px 2px rgba(60,30,0,.4))}
+.cell.drop svg{animation:drop .34s cubic-bezier(.3,1.4,.6,1)}
+.cell.land svg{animation:land .26s cubic-bezier(.3,1.6,.6,1)}
+.cell.blur svg{filter:blur(2px);animation:reel .11s linear infinite}
+.cell.blur .cv{opacity:.3}
+.cell.tease{box-shadow:0 0 0 3px var(--red),0 0 18px rgba(226,54,42,.8);animation:teaseGlow .4s ease-in-out infinite alternate}
+.cell.win{background:radial-gradient(ellipse at 50% 35%,#fff6c8,#ffc43a 80%);box-shadow:0 0 0 3px #e8a20a,0 0 16px rgba(255,196,58,.9)}
+.cell.win svg{animation:bounce .4s ease-in-out infinite alternate}
+.cell.pop svg{animation:pop .24s ease-in forwards}
+.cell.burn{background:radial-gradient(#ffd27a,#e2362a 80%)}
+.cell.burn svg{animation:burn .5s ease-in forwards}
+.cell.mix{box-shadow:0 0 0 3px var(--teal),0 0 16px rgba(15,124,134,.8)}
+.cell.lit svg{animation:spin3d .7s ease-in-out 2}
+.cell.empty{background:radial-gradient(#2a4448,#1a2c30)!important;box-shadow:inset 0 3px 6px rgba(0,0,0,.6)}.cell.empty svg{display:none}
+.cell.locked{background:radial-gradient(ellipse at 50% 35%,#fff6c8,#ffc43a 80%)!important;box-shadow:0 0 0 3px #b8800a,0 0 14px rgba(255,196,58,.8)}
+.cell.new svg{animation:drop .45s cubic-bezier(.3,1.5,.6,1)}
+@keyframes reel{from{transform:translateY(-35%)}to{transform:translateY(35%)}}
+@keyframes land{from{transform:translateY(-25%)}60%{transform:translateY(6%)}}
+@keyframes teaseGlow{to{box-shadow:0 0 0 3px var(--gold),0 0 26px rgba(255,196,58,1)}}
+@keyframes drop{from{transform:translateY(-90%) scale(.8);opacity:0}}
+@keyframes pop{40%{transform:scale(1.25)}to{transform:scale(0) rotate(25deg);opacity:0}}
+@keyframes bounce{to{transform:translateY(-6%) scale(1.12) rotate(-6deg)}}
+@keyframes burn{50%{transform:scale(1.15);filter:brightness(1.8) sepia(1) hue-rotate(-30deg)}to{transform:scale(.2) translateY(-60%);opacity:0;filter:brightness(0)}}
+@keyframes spin3d{50%{transform:rotateY(180deg) scale(1.2)}}
+@media(prefers-reduced-motion:reduce){.cell svg,.tk{animation:none!important}.steam{display:none}}
+.cv{position:absolute;left:5%;right:5%;bottom:4%;background:#2a1a10;color:var(--gold);border-radius:6px;font:400 clamp(10px,2.6vw,14px)/1.35 "Lilita One",sans-serif;text-align:center;pointer-events:none;white-space:nowrap;overflow:hidden}
+.jp{display:none;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px}.jp.on{display:grid}
+.jp div{background:var(--paper);border:2px solid #2a1a10;border-radius:12px;text-align:center;padding:4px;box-shadow:0 4px 0 #2a1a10}
+.jp small{display:block;font:400 13px "Lilita One",sans-serif;color:var(--teal)}.jp b{font:400 17px "Lilita One",sans-serif;white-space:nowrap}
+.jp .g{background:linear-gradient(#ffe07a,#ffc43a)}
+.mode{display:none;justify-content:space-between;gap:8px;border-radius:12px;padding:6px 14px;margin-bottom:10px;font:400 17px "Lilita One",sans-serif;color:#fff;border:2px solid #2a1a10;box-shadow:0 4px 0 #2a1a10}
+.mode.on{display:flex}
+#fsbar{background:linear-gradient(#ff6a3a,#e2362a)}#hwbar{background:linear-gradient(#ffcf4a,#e8a20a);color:#2a1a10}
+.banner{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.6) rotate(-6deg);background:var(--paper);border:3px solid #2a1a10;border-radius:18px;padding:12px 24px;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .3s cubic-bezier(.3,1.5,.6,1);min-width:64%;box-shadow:0 6px 0 #2a1a10,0 20px 40px rgba(0,0,0,.5);z-index:3}
+.banner.on{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(-2deg)}
+.banner b{display:block;font:400 clamp(26px,7.5vw,44px)/1.05 "Lilita One",sans-serif;color:var(--red);-webkit-text-stroke:1px #7a1a10}
+.banner span{font-weight:800;font-size:15px}
+.ctrl{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center;margin-top:4px}
+.bets{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bets .lbl{font-weight:900;font-size:14px;color:#fff;text-shadow:0 1px 2px #000}
+button{font:800 15px Nunito,sans-serif;min-height:44px;padding:0 14px;border-radius:12px;border:2px solid #2a1a10;cursor:pointer;color:var(--ink);background:var(--paper);box-shadow:0 4px 0 #2a1a10,0 8px 12px rgba(0,0,0,.25);transition:transform .08s,box-shadow .08s}
+button:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #2a1a10}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+button:disabled{opacity:.5;cursor:not-allowed}
+.bets button{border-radius:50%;width:48px;height:48px;padding:0;font:400 15px "Lilita One",sans-serif;background:radial-gradient(circle,#fff 0 45%,#0f7c86 46% 62%,#fff 63% 70%,#0f7c86 71%);color:#2a1a10}
+.bets button.on{background:radial-gradient(circle,#fff 0 45%,#e2362a 46% 62%,#fff 63% 70%,#e2362a 71%)}
+.spin{width:108px;height:108px;border-radius:50%;padding:0;display:grid;place-items:center;font:400 22px/1 "Lilita One",sans-serif;color:#fff;text-shadow:0 2px 0 #7a1a10,0 0 6px rgba(80,0,0,.6);background:radial-gradient(circle at 50% 28%,#ffb0a0,#e2362a 45%,#9a160e 85%);border:4px solid #2a1a10;box-shadow:inset 0 -6px 10px rgba(80,0,0,.5),inset 0 4px 6px rgba(255,255,255,.6),0 7px 0 #2a1a10,0 14px 20px rgba(0,0,0,.45)}
+.spin:active:not(:disabled){transform:translateY(5px);box-shadow:inset 0 -6px 10px rgba(80,0,0,.5),0 2px 0 #2a1a10}
+.spin svg{width:34px;height:34px;margin-bottom:2px;filter:drop-shadow(0 2px 0 #7a1a10)}
+.row2{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px}
+.stats .box b{font-size:18px}
+.note{font-size:13px;font-weight:700;margin:12px 0 0;background:var(--paper);border:2px solid #2a1a10;border-radius:12px;padding:8px 12px;box-shadow:0 3px 0 #2a1a10}
+.overlay{position:fixed;inset:0;background:rgba(20,10,4,.7);backdrop-filter:blur(3px);display:grid;place-items:center;padding:14px;z-index:5;overflow:auto}
+.overlay[hidden]{display:none}
+.panel{background:var(--paper);border:3px solid #2a1a10;border-radius:20px;padding:20px;max-width:520px;width:100%;box-shadow:0 8px 0 #2a1a10,0 24px 60px #000}
+.panel h2{font:400 32px/1.05 "Lilita One",sans-serif;margin:0 0 8px;text-align:center;color:var(--red)}
+.panel p,.panel li{color:#4a3424;margin:0 0 10px;font-size:15px}
+.panel ul{padding-left:18px;margin:0 0 12px}
+.pt{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:12px}
+.pt td,.pt th{padding:3px 5px;border-bottom:1px solid #e6d8b8;text-align:right;white-space:nowrap}
+.pt th{color:var(--mut);font-weight:800}
+.pt td:first-child,.pt th:first-child{text-align:left}
+.pt svg{width:28px;height:28px;vertical-align:middle}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:14px}
+.center{text-align:center}
+@media(max-width:560px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.ctrl{grid-template-columns:1fr;justify-items:center}.bets{justify-content:center}.bets button{width:42px;height:42px;font-size:13px}.bets .lbl{width:100%;text-align:center}.counter{transform:rotateX(6deg)}.tk{min-height:140px;padding:7px 6px 5px}.ig{grid-template-columns:18px 1fr;font-size:11px}.ig svg{width:18px;height:18px}}
+</style>
+</head>
+<body>
+<canvas class="steam" id="steam" aria-hidden="true"></canvas>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<radialGradient id="gMeat" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="#ff9a8a"/><stop offset=".45" stop-color="#c0392b"/><stop offset="1" stop-color="#5a1008"/></radialGradient>
+<linearGradient id="gFish" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8f6ff"/><stop offset=".45" stop-color="#7fb6d6"/><stop offset="1" stop-color="#2a5a7a"/></linearGradient>
+<linearGradient id="gAji" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff07a"/><stop offset=".4" stop-color="#ffb000"/><stop offset="1" stop-color="#c25a00"/></linearGradient>
+<radialGradient id="gCorn" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fffbe6"/><stop offset="1" stop-color="#e8cf7a"/></radialGradient>
+<linearGradient id="gHusk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cdeb8a"/><stop offset="1" stop-color="#4a8a1a"/></linearGradient>
+<radialGradient id="gLime" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#e6ff9a"/><stop offset=".45" stop-color="#6cbf1a"/><stop offset="1" stop-color="#2a6a08"/></radialGradient>
+<radialGradient id="gOnion" cx="40%" cy="40%" r="70%"><stop offset="0" stop-color="#f6b2e0"/><stop offset=".5" stop-color="#a8287a"/><stop offset="1" stop-color="#4a0a34"/></radialGradient>
+<radialGradient id="gPotato" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#f6dca0"/><stop offset=".5" stop-color="#c2904a"/><stop offset="1" stop-color="#6a4418"/></radialGradient>
+<radialGradient id="gRice" cx="45%" cy="30%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#e2dccf"/></radialGradient>
+<linearGradient id="gBowl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4ab8c4"/><stop offset="1" stop-color="#0a4a54"/></linearGradient>
+<radialGradient id="gBell" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="#fff6c8"/><stop offset=".4" stop-color="#f2b830"/><stop offset="1" stop-color="#7a4a06"/></radialGradient>
+<radialGradient id="gPlate" cx="45%" cy="40%" r="60%"><stop offset="0" stop-color="#fff"/><stop offset=".85" stop-color="#e8eef0"/><stop offset="1" stop-color="#a8b4ba"/></radialGradient>
+<linearGradient id="gPan" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a6a6a"/><stop offset="1" stop-color="#151515"/></linearGradient>
+<linearGradient id="gF1" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#d81e00"/><stop offset=".5" stop-color="#ff6a00"/><stop offset="1" stop-color="#ffd000"/></linearGradient>
+<linearGradient id="gTray" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2f6f8"/><stop offset="1" stop-color="#8a98a0"/></linearGradient>
+</defs></svg>
+<div class="wrap">
+<div class="top">
+ <div class="logo"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 22c-5 0-7-5-4-8 1-5 7-7 10-4 2-5 10-5 12 0 3-3 9-1 10 4 3 3 1 8-4 8Z" fill="#fff" stroke="#2a1a10" stroke-width="2"/><rect x="10" y="21" width="20" height="12" rx="2" fill="#fff" stroke="#2a1a10" stroke-width="2"/><path d="M14 25v5M20 25v5M26 25v5" stroke="#d8d0c0" stroke-width="2"/></svg><h1>¡Pedido <span>Listo!</span></h1></div>
+ <span class="tag">Tragamonedas de práctica · sin dinero real</span>
+</div>
+<div class="bar">
+ <div class="box"><small>Créditos</small><b id="cred">1000</b></div>
+ <div class="box"><small>Apuesta</small><b id="betv">1</b></div>
+ <div class="box win"><small>Último premio</small><b id="lastw">0</b></div>
+</div>
+<div class="rail" id="rail" aria-live="polite"><span class="lbl">Comandas</span></div>
+<div class="jp" id="jp"></div>
+<div class="mode" id="hwbar"><span>BANQUETE · Recargas: <b id="hwrs">3</b></span><span>Mesa: <b id="hwfill">0</b>/30</span></div>
+<div class="mode" id="fsbar"><span>¡HORA PUNTA! · <b id="fsleft">10</b> giros</span><span>Ganado: <b id="fswon">0</b></span></div>
+<div class="stage"><div class="counter" id="counter"><div class="grid" id="grid"></div><div class="banner" id="banner"><b id="bw"></b><span id="bt"></span></div></div></div>
+<div class="ctrl">
+ <div class="bets" id="bets"><span class="lbl">Apuesta:</span></div>
+ <button class="spin" id="spin">GIRAR</button>
+</div>
+<div class="row2"><button id="info">Cómo se juega</button><button id="reset">Reiniciar</button><button id="turbo" aria-pressed="false">Rápido: no</button><button id="mus" aria-pressed="true">Música: sí</button><button id="snd" aria-pressed="true">Sonidos: sí</button></div>
+<div class="stats">
+ <div class="box"><small>Giros</small><b id="sSpins">0</b></div>
+ <div class="box"><small>Total apostado</small><b id="sBet">0</b></div>
+ <div class="box"><small>Total ganado</small><b id="sWon">0</b></div>
+ <div class="box"><small>RTP de tu sesión</small><b id="sRtp">–</b></div>
+</div>
+<p class="note"><b>Concepto, diseño y desarrollo: <a href="https://github.com/Sam2207R" style="color:#7a1a10">Sam2207R</a></b> · © 2026 · Todos los derechos reservados.<br>Juego de práctica con créditos ficticios. RTP teórico ~96%, calculado con una simulación de 800.000 giros que incluye comandas, Hora punta y Banquete.</p>
+</div>
+<div class="overlay" id="ov" hidden><div class="panel" id="panel"></div></div>
+<script>
+// ¡Pedido Listo! — motor de juego (compartido por la simulación y el navegador)
+const PL=(()=>{
+const COLS=6,ROWS=5;
+const ING=['carne','pescado','aji','choclo','limon','cebolla','papa','arroz'];
+const CFG={
+ W:{carne:6,pescado:7,aji:8,choclo:9,limon:10,cebolla:10,papa:11,arroz:12,campana:1.5,plato:3.4,sarten:1.1,ayudante:1.1},
+ WFS:{carne:6,pescado:7,aji:8,choclo:9,limon:10,cebolla:10,papa:11,arroz:12,campana:1.0,plato:0,sarten:2.2,ayudante:1.6},
+ PAY:{carne:[1.59,3.71,9.01,29.68],pescado:[1.06,3.18,7.42,22.26],aji:[0.9,2.23,6.04,19.08],choclo:[0.74,1.91,4.56,14.84],limon:[0.46,1.11,3.02,9.01],cebolla:[0.46,1.11,3.02,9.01],papa:[0.38,0.9,2.28,7.42],arroz:[0.3,0.74,1.91,6.04]},
+ SCAT:{4:2,5:7,6:70},
+ ORDER_SPINS:12,
+ RECIPES:[
+  {id:'ceviche',name:'Ceviche',need:{pescado:6,limon:6,cebolla:6},x:5},
+  {id:'lomo',name:'Lomo saltado',need:{carne:6,cebolla:6,papa:6},x:5},
+  {id:'causa',name:'Causa limeña',need:{papa:6,aji:6,limon:6},x:4},
+  {id:'pacha',name:'Pachamanca',need:{carne:6,papa:6,choclo:6},x:6},
+  {id:'chaufa',name:'Arroz chaufa',need:{arroz:6,carne:6,cebolla:6},x:5},
+  {id:'sudado',name:'Sudado',need:{pescado:6,cebolla:6,aji:6},x:5},
+  {id:'mariscos',name:'Arroz con mariscos',need:{arroz:6,pescado:6,aji:6},x:6}],
+ CV:[1,2,3,5,10,20,50,200],CW:[30,25,15,12,8,5,2,.3],HW_P:.05,GRAND:1000,
+ FS_COLLECT:2,FS_ORDER_MULT:2,
+};
+let rand=Math.random;
+const setRand=f=>{rand=f};
+const pick=w=>{let t=0;for(const k in w)t+=w[k];let x=rand()*t;for(const k in w){x-=w[k];if(x<0)return k}return ING[0]};
+const cv=()=>{let t=CFG.CW.reduce((a,b)=>a+b),x=rand()*t;for(let i=0;i<CFG.CV.length;i++){x-=CFG.CW[i];if(x<0)return CFG.CV[i]}return 1};
+const mk=(fs,refill)=>{const w={...(fs?CFG.WFS:CFG.W)};if(refill){delete w.campana;delete w.plato;delete w.sarten;delete w.ayudante}const t=pick(w);return t==='plato'?{t,v:cv()}:{t}};
+const MIN=8;const tier=n=>n>=15?3:n>=12?2:n>=10?1:n>=8?0:-1;
+const copy=g=>g.map(c=>c.map(x=>({...x})));
+const newOrder=(orders)=>{const used=new Set(orders.filter(Boolean).map(o=>o.id));let r;do{r=CFG.RECIPES[Math.floor(rand()*CFG.RECIPES.length)]}while(used.has(r.id));const got={};for(const k in r.need)got[k]=0;return{...r,got,left:CFG.ORDER_SPINS,betSum:0,spins:0}};
+const newState=()=>{const s={orders:[]};for(let i=0;i<3;i++)s.orders.push(newOrder(s.orders));return s};
+// Un giro completo. Devuelve los pasos para animar y los resultados.
+function spin(state,fs,bet){
+ const steps=[];let g=[];for(let c=0;c<COLS;c++){g[c]=[];for(let r=0;r<ROWS;r++)g[c][r]={...mk(fs),n:1}}
+ const flat=()=>g.flat();
+ const scat=flat().filter(x=>x.t==='campana').length;
+ const collected={};const addC=(t,n)=>{collected[t]=(collected[t]||0)+n};
+ steps.push({k:'land',g:copy(g)});
+ // Ayudante torpe: convierte su columna en un mismo ingrediente
+ g.forEach((col,c)=>{if(col.some(x=>x.t==='ayudante')){const t=ING[Math.floor(rand()*ING.length)];g[c]=col.map(x=>(x.t==='campana'||x.t==='plato'||x.t==='sarten')?x:{t,n:0});steps.push({k:'ayudante',c,t,g:copy(g)})}});
+ // Sartén en llamas: quema (recoge) todo un ingrediente presente
+ const sartenes=flat().filter(x=>x.t==='sarten').length;
+ for(let i=0;i<sartenes;i++){const present=ING.filter(t=>flat().some(x=>x.t===t));if(!present.length)break;const t=present[Math.floor(rand()*present.length)];
+  const n=flat().filter(x=>x.t===t).length;addC(t,n);
+  steps.push({k:'sarten',t,g:copy(g)});
+  let burned=false;for(let c=0;c<COLS;c++){g[c]=g[c].filter(x=>{if(x.t===t)return false;if(x.t==='sarten'&&!burned){burned=true;return false}return true});while(g[c].length<ROWS)g[c].unshift({...mk(fs,1),n:1})}
+  steps.push({k:'fill',g:copy(g)})}
+ g.forEach(col=>col.forEach(x=>{if(x.t==='ayudante')x.t=ING[Math.floor(rand()*ING.length)]}));
+ let win=0,casc=0;
+ while(true){const cnt={};flat().forEach(x=>{if(ING.includes(x.t))cnt[x.t]=(cnt[x.t]||0)+1});
+  const wins=Object.entries(cnt).filter(([,n])=>n>=MIN);
+  if(!wins.length)break;casc++;let w=0;wins.forEach(([t,n])=>{w+=CFG.PAY[t][tier(n)];addC(t,n)});w*=fs?2:1;win+=w;
+  steps.push({k:'win',g:copy(g),rm:wins.map(x=>x[0]),w,wins});
+  g.forEach(col=>col.forEach(x=>x.n=0));
+  const rm=new Set(wins.map(x=>x[0]));for(let c=0;c<COLS;c++){const keep=g[c].filter(x=>!rm.has(x.t));while(keep.length<ROWS)keep.unshift({...mk(fs,1),n:1});g[c]=keep}
+  steps.push({k:'fill',g:copy(g)})}
+ // Comandas
+ const mult=fs?CFG.FS_COLLECT:1;let orderWin=0;const done=[],expired=[];
+ state.orders.forEach((o,i)=>{o.betSum+=bet;o.spins++;for(const k in o.need)o.got[k]=Math.min(o.need[k],o.got[k]+(collected[k]||0)*mult);
+  const full=Object.keys(o.need).every(k=>o.got[k]>=o.need[k]);
+  if(full){const pay=o.x*(o.betSum/o.spins)*(fs?CFG.FS_ORDER_MULT:1);orderWin+=pay;done.push({i,name:o.name,pay,id:o.id})}
+  else if(!fs){o.left--;if(o.left<=0)expired.push({i,name:o.name})}});
+ done.concat(expired).forEach(d=>{state.orders[d.i]=null});
+ state.orders.forEach((o,i)=>{if(!o)state.orders[i]=newOrder(state.orders)});
+ const platos=flat().filter(x=>x.t==='plato');
+ return{steps,final:g,win:win*bet,orderWin,done,expired,collected,scat,scatPay:(CFG.SCAT[Math.min(scat,6)]||0)*bet,platos:platos.length,casc}}
+function banquet(final){const B=[];let filled=0;for(let c=0;c<COLS;c++){B[c]=[];for(let r=0;r<ROWS;r++){const x=final[c][r];B[c][r]=x.t==='plato'?{v:x.v}:null;if(B[c][r])filled++}}
+ const rounds=[];let rs=3;while(rs>0&&filled<30){rs--;const fresh=[];for(let c=0;c<COLS;c++)for(let r=0;r<ROWS;r++)if(!B[c][r]&&rand()<CFG.HW_P){B[c][r]={v:cv()};fresh.push([c,r])}filled+=fresh.length;if(fresh.length)rs=3;rounds.push({fresh,rs,filled,B:B.map(c=>c.map(x=>x&&{...x}))})}
+ let tot=0;B.flat().forEach(x=>{if(x)tot+=x.v});const full=filled===30;if(full)tot+=CFG.GRAND;return{start:B,rounds,tot,full}}
+return{COLS,ROWS,ING,CFG,spin,banquet,newState,setRand,cv,mk,newOrder};
+})();
+
+
+const ICON={
+carne:'<svg viewBox="0 0 40 40"><path d="M6 20c0-8 8-13 17-12s13 7 11 14-9 11-17 10S6 27 6 20Z" fill="url(#gMeat)" stroke="#4a0a04" stroke-width="1"/><path d="M11 18c4-3 9-2 12 1M14 25c5 2 10 1 14-3" stroke="#ffd6cc" stroke-width="1.6" fill="none" opacity=".7" stroke-linecap="round"/><circle cx="27" cy="15" r="4" fill="#fff6ea" stroke="#c8b89a" stroke-width="1"/><circle cx="27" cy="15" r="1.6" fill="#e8d6b8"/><ellipse cx="13" cy="13" rx="4" ry="1.8" fill="#fff" opacity=".45" transform="rotate(-20 13 13)"/></svg>',
+pescado:'<svg viewBox="0 0 40 40"><path d="M3 20c6-9 17-11 25-5l8-6-2 11 2 11-8-6C20 31 9 29 3 20Z" fill="url(#gFish)" stroke="#1a3a4a" stroke-width="1"/><path d="M14 13c2 4 2 10 0 14" stroke="#2a5a7a" stroke-width="1.2" fill="none" opacity=".6"/><circle cx="9" cy="18.5" r="2.4" fill="#fff"/><circle cx="9" cy="18.5" r="1.3" fill="#111"/><path d="M8 24c3 1 6 1 8 0" stroke="#fff" stroke-width="1" opacity=".6" fill="none"/><ellipse cx="17" cy="15" rx="6" ry="1.6" fill="#fff" opacity=".6" transform="rotate(-8 17 15)"/></svg>',
+aji:'<svg viewBox="0 0 40 40"><path d="M24 9c-2-4 1-6 4-6M24 9c3-1 6 0 7 3-3 0-5-1-7-3Z" stroke="#2a7a1a" stroke-width="2.6" fill="#3fa82a" stroke-linecap="round"/><path d="M24 9c5 1 8 6 6 12-2 7-10 14-21 16-2 0-2-2 0-3 8-4 12-10 11-16 0-5 1-9 4-9Z" fill="url(#gAji)" stroke="#8a3a00" stroke-width="1"/><path d="M26 13c1 4-1 9-4 13" stroke="#fff" stroke-width="2" fill="none" opacity=".65" stroke-linecap="round"/></svg>',
+choclo:'<svg viewBox="0 0 40 40"><path d="M20 4c6 0 9 8 9 16s-3 16-9 16-9-8-9-16 3-16 9-16Z" fill="url(#gCorn)" stroke="#a88a3a" stroke-width="1"/><g fill="#fff8de" stroke="#d6bb6a" stroke-width=".6"><circle cx="17" cy="10" r="2.3"/><circle cx="22" cy="10" r="2.3"/><circle cx="15" cy="15" r="2.4"/><circle cx="20" cy="15" r="2.4"/><circle cx="25" cy="15" r="2.4"/><circle cx="15" cy="20.5" r="2.4"/><circle cx="20" cy="20.5" r="2.4"/><circle cx="25" cy="20.5" r="2.4"/><circle cx="15.5" cy="26" r="2.3"/><circle cx="20" cy="26" r="2.3"/><circle cx="24.5" cy="26" r="2.3"/><circle cx="17.5" cy="31" r="2.1"/><circle cx="22.5" cy="31" r="2.1"/></g><path d="M11 22c-5 4-6 10-3 15 4-3 8-7 10-12M29 22c5 4 6 10 3 15-4-3-8-7-10-12" fill="url(#gHusk)" stroke="#3a6a10" stroke-width="1"/></svg>',
+limon:'<svg viewBox="0 0 40 40"><circle cx="16" cy="20" r="12" fill="url(#gLime)" stroke="#1a4a04" stroke-width="1"/><ellipse cx="11" cy="14" rx="3.5" ry="2" fill="#fff" opacity=".55" transform="rotate(-30 11 14)"/><circle cx="28" cy="25" r="9" fill="#5aa01a" stroke="#1a4a04" stroke-width="1"/><circle cx="28" cy="25" r="7.5" fill="#efffc0"/><g stroke="#b8e070" stroke-width="1.2"><path d="M28 18v14M21 25h14M23 20l10 10M33 20l-10 10"/></g><circle cx="28" cy="25" r="1.4" fill="#fff"/></svg>',
+cebolla:'<svg viewBox="0 0 40 40"><path d="M20 4c1 3 1 5 0 7" stroke="#5aa01a" stroke-width="2.4" stroke-linecap="round"/><path d="M20 10c-9 3-14 10-13 17 1 6 7 9 13 9s12-3 13-9c1-7-4-14-13-17Z" fill="url(#gOnion)" stroke="#3a0828" stroke-width="1"/><path d="M20 11c-4 5-5 14-2 24M20 11c4 5 5 14 2 24M20 11c-8 6-10 15-7 23M20 11c8 6 10 15 7 23" stroke="#f6c4e6" stroke-width="1" fill="none" opacity=".7"/><ellipse cx="13" cy="20" rx="2.2" ry="5" fill="#fff" opacity=".4" transform="rotate(20 13 20)"/></svg>',
+papa:'<svg viewBox="0 0 40 40"><path d="M7 21c-1-9 7-14 15-13s12 6 11 14-8 12-15 11-11-5-11-12Z" fill="url(#gPotato)" stroke="#4a2a08" stroke-width="1"/><g fill="#6a4418" opacity=".7"><ellipse cx="14" cy="17" rx="1.2" ry=".8"/><ellipse cx="25" cy="15" rx="1.1" ry=".7"/><ellipse cx="20" cy="25" rx="1.3" ry=".8"/><ellipse cx="28" cy="24" rx="1" ry=".7"/></g><ellipse cx="14" cy="13" rx="4.5" ry="1.8" fill="#fff" opacity=".4" transform="rotate(-15 14 13)"/></svg>',
+arroz:'<svg viewBox="0 0 40 40"><path d="M6 20c0-6 6-10 14-10s14 4 14 10Z" fill="url(#gRice)" stroke="#bdb5a4" stroke-width="1"/><g stroke="#d6cfbf" stroke-width="1.4" stroke-linecap="round"><path d="M12 16l2-1M17 13l2 1M22 14l2-1M27 16l1 1M14 19l2 0M20 18l2 1M25 19l2-1"/></g><path d="M4 20h32c-1 9-7 15-16 15S5 29 4 20Z" fill="url(#gBowl)" stroke="#06343a" stroke-width="1"/><path d="M8 23h24" stroke="#fff" stroke-width="1.4" opacity=".55"/><path d="M10 27c2 3 5 5 8 5" stroke="#fff" stroke-width="1.6" fill="none" opacity=".5" stroke-linecap="round"/></svg>',
+campana:'<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#e2362a" stroke="#2a1a10" stroke-width="1.6"/><circle cx="20" cy="20" r="15" fill="#fff6ea"/><rect x="18.5" y="8" width="3" height="4" rx="1.4" fill="#7a4a06"/><path d="M9 27c0-9 5-14 11-14s11 5 11 14Z" fill="url(#gBell)" stroke="#6a3e06" stroke-width="1"/><rect x="7" y="27" width="26" height="4" rx="2" fill="#7a4a06"/><path d="M13 24c0-5 3-8 6-9" stroke="#fff" stroke-width="2" fill="none" opacity=".8" stroke-linecap="round"/></svg>',
+plato:'<svg viewBox="0 0 40 40"><ellipse cx="20" cy="22" rx="18" ry="14" fill="#2a1a10" opacity=".25"/><ellipse cx="20" cy="20" rx="18" ry="14" fill="url(#gPlate)" stroke="#8a98a0" stroke-width="1"/><ellipse cx="20" cy="20" rx="12" ry="9" fill="#f4f8fa" stroke="#d0dadf" stroke-width="1"/><circle cx="16" cy="18" r="3.2" fill="#fffbe0" stroke="#e8cf7a" stroke-width=".6"/><path d="M20 15c3-1 6 0 7 2-2 2-5 2-7 0Z" fill="#a8287a"/><circle cx="23" cy="22" r="2.8" fill="#f6dca0"/><path d="M14 23l4 1-1 2Z" fill="#6cbf1a"/><path d="M19 23c2 1 3 3 2 4-2 0-3-2-2-4Z" fill="#ffb000"/><path d="M8 14c3-4 8-6 13-6" stroke="#fff" stroke-width="2" fill="none" opacity=".9" stroke-linecap="round"/></svg>',
+sarten:'<svg viewBox="0 0 40 40"><path d="M10 14c1-6 5-9 6-12 1 4 4 5 4 9 2-3 2-5 4-7 2 4 5 7 4 11Z" fill="url(#gF1)"/><path d="M14 16c1-3 3-5 4-7 1 3 2 4 2 6 1-1 2-2 3-4 1 3 2 4 2 6Z" fill="#fff07a"/><ellipse cx="18" cy="24" rx="14" ry="8" fill="url(#gPan)" stroke="#000" stroke-width="1"/><ellipse cx="18" cy="22.5" rx="11" ry="5.5" fill="#3a3a3a"/><rect x="30" y="21" width="9" height="3.6" rx="1.8" fill="#7a3a10" transform="rotate(-12 30 21)"/><path d="M9 21c3-2 7-3 11-2" stroke="#fff" stroke-width="1.4" opacity=".4" fill="none"/></svg>',
+ayudante:'<svg viewBox="0 0 40 40"><g transform="rotate(-18 20 24)"><ellipse cx="20" cy="28" rx="15" ry="4" fill="url(#gTray)" stroke="#5a6a72" stroke-width="1"/></g><circle cx="11" cy="12" r="3.5" fill="url(#gLime)"/><circle cx="21" cy="8" r="3.2" fill="url(#gPotato)"/><path d="M27 15c2-3 6-2 7 0-1 2-5 3-7 0Z" fill="url(#gAji)"/><circle cx="16" cy="18" r="2.6" fill="url(#gOnion)"/><g stroke="#2a1a10" stroke-width="1.6" stroke-linecap="round" opacity=".6"><path d="M5 18l3 1M6 8l3 2M31 7l-2 3M35 20l-3 0"/></g><text x="30" y="35" font-family="Lilita One,sans-serif" font-size="11" fill="#e2362a" stroke="#fff" stroke-width=".6">¡Uy!</text></svg>'};
+const NAME={carne:'Carne',pescado:'Pescado',aji:'Ají amarillo',choclo:'Choclo',limon:'Limón',cebolla:'Cebolla',papa:'Papa',arroz:'Arroz',campana:'Campana',plato:'Plato servido',sarten:'Sartén en llamas',ayudante:'Ayudante torpe'};
+
+/* ===== Audio generado: música festiva criolla (12/8) y efectos de cocina ===== */
+const AU={ctx:null,music:null,sfx:null,musicOn:true,sfxOn:true,step:0,next:0,timer:null,level:0};
+const auInit=()=>{if(AU.ctx)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=new C();AU.ctx=c;
+ const master=c.createGain();master.gain.value=.8;master.connect(c.destination);const comp=c.createDynamicsCompressor();comp.connect(master);
+ AU.music=c.createGain();AU.music.gain.value=AU.musicOn?.3:0;AU.music.connect(comp);
+ AU.sfx=c.createGain();AU.sfx.gain.value=AU.sfxOn?.55:0;AU.sfx.connect(comp);
+ const len=c.sampleRate*1.2,ir=c.createBuffer(2,len,c.sampleRate);for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3)}
+ AU.rev=c.createConvolver();AU.rev.buffer=ir;const rg=c.createGain();rg.gain.value=.28;AU.rev.connect(rg);rg.connect(comp);
+ AU.noise=c.createBuffer(1,c.sampleRate,c.sampleRate);const nd=AU.noise.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+ if(AU.musicOn)musicStart()};
+const hz=m=>440*Math.pow(2,(m-69)/12);
+const tone=(dest,{f,t,d=.3,type='sine',v=.3,a=.005,f2,q,lp,rev})=>{const c=AU.ctx;if(!c)return;const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+d);let n=o;if(lp){const fl=c.createBiquadFilter();fl.type='lowpass';fl.frequency.value=lp;if(q)fl.Q.value=q;o.connect(fl);n=fl}
+ n.connect(g);g.connect(dest);if(rev)g.connect(AU.rev);o.start(t);o.stop(t+d+.05)};
+const noise=(dest,{t,d=.1,v=.2,hp=2000,bp,q})=>{const c=AU.ctx;if(!c)return;const s=c.createBufferSource();s.buffer=AU.noise;const fl=c.createBiquadFilter();fl.type=bp?'bandpass':'highpass';fl.frequency.value=bp||hp;if(q)fl.Q.value=q;const g=c.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(fl);fl.connect(g);g.connect(dest);s.start(t,Math.random()*.5);s.stop(t+d+.02)};
+/* Ritmo de festejo en 12/8: cajón grave y agudo, quijada, guitarra rasgueada, bajo y melodía en Sol mayor */
+const BPM=118,E=60/BPM/3;
+const PROG=[[55,59,62],[60,64,67],[62,66,69],[55,59,62]];
+const BASS=[43,48,50,43];
+const MEL=[74,null,76,79,null,76,74,null,71,74,null,null, 72,null,74,76,null,74,72,null,69,67,null,null, 74,null,76,79,null,81,79,null,76,74,null,76, 72,null,71,69,null,71,67,null,null,null,null,null];
+const CAJ_LOW=[1,0,0,0,0,0,1,0,0,0,0,0],CAJ_HI=[0,0,1,1,0,1,0,0,1,1,0,1];
+const musicTick=()=>{const c=AU.ctx;if(!c)return;while(AU.next<c.currentTime+.15){const t=AU.next,s=AU.step%96,bar=Math.floor(s/12)%4,b=s%12,m=AU.music,lv=AU.level;
+ if(CAJ_LOW[b]||(lv&&b===9))tone(m,{f:120,f2:48,t,d:.3,v:.85});
+ if(CAJ_HI[b])noise(m,{t,d:.07,v:b===3||b===9?.22:.12,bp:2200,q:1.2});
+ if(b===11)noise(m,{t,d:.25,v:.08,bp:5500,q:8});
+ if(lv&&b%2===0)noise(m,{t,d:.03,v:.05,hp:9000});
+ if(b===0||b===6){tone(m,{f:hz(BASS[bar]),t,d:E*5,type:'sawtooth',v:.17,lp:500,q:3})}
+ if(b===4)tone(m,{f:hz(BASS[bar]+7),t,d:E*2,type:'sawtooth',v:.12,lp:500,q:3});
+ if(b===0||b===3||b===6||b===8||b===10)PROG[bar].forEach((n,i)=>tone(m,{f:hz(n),t:t+i*.012,d:E*(b===0||b===6?2.6:1.2),type:'triangle',v:b===0||b===6?.07:.045,lp:2400}));
+ const mi=(Math.floor(s/12)%4)*12+b;const n=MEL[mi];if(n&&(s>=48||lv))tone(m,{f:hz(n+(lv?12:0)),t,d:E*1.6,type:'square',v:.035,lp:2200,rev:1});
+ if(n&&s<48&&!lv&&b%3===0)tone(m,{f:hz(n-12),t,d:E*2,type:'triangle',v:.05,rev:1});
+ AU.step++;AU.next+=E*(lv?.85:1)}};
+const musicStart=()=>{const c=AU.ctx;if(!c||AU.timer)return;AU.next=c.currentTime+.08;AU.step=0;AU.timer=setInterval(musicTick,25)};
+const setMusic=on=>{AU.musicOn=on;if(AU.music)AU.music.gain.setTargetAtTime(on?.3:0,AU.ctx.currentTime,.1);if(on&&AU.ctx)musicStart()};
+const setSfx=on=>{AU.sfxOn=on;if(AU.sfx)AU.sfx.gain.setTargetAtTime(on?.55:0,AU.ctx.currentTime,.05)};
+const T=()=>AU.ctx?AU.ctx.currentTime:0;
+const SFX={
+ tick(){if(AU.ctx)noise(AU.sfx,{t:T(),d:.02,v:.04,bp:3500})},
+ stop(i){if(!AU.ctx)return;const t=T();tone(AU.sfx,{f:200+i*15,f2:90,t,d:.12,v:.45});noise(AU.sfx,{t,d:.04,v:.1,bp:1500})},
+ tease(){if(!AU.ctx)return;tone(AU.sfx,{f:300,f2:600,t:T(),d:.6,type:'sawtooth',v:.05,lp:1600,rev:1})},
+ bell(v=1){if(!AU.ctx)return;const t=T();[2093,2637,3136].forEach((f,i)=>tone(AU.sfx,{f,t:t+i*.002,d:1.1,v:.08*v,rev:1}))},
+ win(k){if(!AU.ctx)return;const t=T(),base=[67,71,74,79,83][Math.min(k,4)];[0,4,7].forEach((x,i)=>tone(AU.sfx,{f:hz(base+x),t:t+i*.06,d:.3,type:'triangle',v:.16,rev:1}))},
+ pop(){if(!AU.ctx)return;const t=T();tone(AU.sfx,{f:600,f2:1400,t,d:.08,v:.12});noise(AU.sfx,{t,d:.08,v:.08,bp:1800})},
+ oops(){if(!AU.ctx)return;const t=T();tone(AU.sfx,{f:900,f2:200,t,d:.5,type:'triangle',v:.15});[0,.12,.22].forEach(d=>noise(AU.sfx,{t:t+.3+d,d:.12,v:.18,bp:4000,q:3}))},
+ fire(){if(!AU.ctx)return;const t=T();noise(AU.sfx,{t,d:.9,v:.25,bp:700,q:.7});tone(AU.sfx,{f:80,f2:160,t,d:.6,type:'sawtooth',v:.06,lp:400})},
+ collect(){if(!AU.ctx)return;const t=T();[76,79,83].forEach((n,i)=>tone(AU.sfx,{f:hz(n),t:t+i*.05,d:.18,v:.09}))},
+ serve(){SFX.bell(1.4);if(!AU.ctx)return;const t=T()+.15;[79,83,86,91].forEach((n,i)=>tone(AU.sfx,{f:hz(n),t:t+i*.08,d:.4,type:'triangle',v:.14,rev:1}))},
+ expire(){if(!AU.ctx)return;const t=T();tone(AU.sfx,{f:300,f2:120,t,d:.5,type:'triangle',v:.14});tone(AU.sfx,{f:240,f2:90,t:t+.25,d:.5,type:'triangle',v:.12})},
+ big(){if(!AU.ctx)return;const t=T();[67,71,74,79,83,86,91].forEach((n,i)=>tone(AU.sfx,{f:hz(n),t:t+i*.08,d:.6,type:'sawtooth',v:.06,lp:2800,rev:1}));tone(AU.sfx,{f:120,f2:45,t,d:.5,v:.7})},
+ bonus(){if(!AU.ctx)return;const t=T();SFX.bell(1.3);tone(AU.sfx,{f:160,f2:900,t,d:1,type:'sawtooth',v:.07,lp:2400,rev:1});[67,71,74,79].forEach((n,i)=>tone(AU.sfx,{f:hz(n+12),t:t+.85+i*.11,d:.6,type:'triangle',v:.15,rev:1}))},
+ coin(){if(!AU.ctx)return;const t=T();tone(AU.sfx,{f:hz(91),t,d:.25,v:.18,rev:1});tone(AU.sfx,{f:hz(98),t:t+.06,d:.35,v:.14,rev:1})}};
+document.addEventListener('pointerdown',()=>{auInit();if(AU.ctx&&AU.ctx.state==='suspended')AU.ctx.resume()},{capture:true});
+document.addEventListener('keydown',()=>{auInit();if(AU.ctx&&AU.ctx.state==='suspended')AU.ctx.resume()},{capture:true});
+
+{
+const {COLS,ROWS,CFG}=PL;
+const $=id=>document.getElementById(id);
+const BETS=[0.2,0.5,1,2,5,10];
+const JP={20:'MINI',50:'MINOR',200:'MAJOR'};
+let cred=1000,bet=1,busy=false,fast=false,st={spins:0,bet:0,won:0},fs=0,fsWon=0,game=PL.newState();
+try{const s=JSON.parse(localStorage.getItem('pedido-listo')||'null');if(s){cred=s.cred;st=s.st;bet=s.bet||1;if(s.orders&&s.orders.length===3)game.orders=s.orders}}catch(e){}
+const save=()=>{try{localStorage.setItem('pedido-listo',JSON.stringify({cred,st,bet,orders:game.orders}))}catch(e){}};
+const fmt=v=>(Math.round(v*100)/100).toLocaleString('es-PE',{maximumFractionDigits:2});
+const sleep=ms=>new Promise(r=>setTimeout(r,fast?ms*.4:ms));
+const gridEl=$('grid');
+const coinLbl=v=>JP[v]||fmt(v*bet);
+const cellHTML=(x,cls)=>'<div class="cell'+(x.n?' drop':'')+(cls?' '+cls:'')+'">'+ICON[x.t]+(x.t==='plato'?'<span class="cv">'+coinLbl(x.v)+'</span>':'')+'</div>';
+const render=(g,fn)=>{let h='';for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const x=g[c][r];h+=cellHTML(x,fn?fn(x,c,r):'')}gridEl.innerHTML=h};
+let cur=(()=>{const g=[];for(let c=0;c<COLS;c++){g[c]=[];for(let r=0;r<ROWS;r++)g[c][r]={...PL.mk(false,1),n:1}}return g})();
+
+/* ---------- Comandas ---------- */
+const ROT=['-2deg','1.5deg','-1deg'];
+const ticket=(o,i,extra)=>{const ks=Object.keys(o.need);return '<div class="tk'+(extra||'')+'" style="--r:'+ROT[i]+'" data-i="'+i+'"><h3>'+o.name+'</h3><div class="rw">Paga x'+o.x+' · '+fmt(o.x*bet)+'</div>'+
+ ks.map(k=>{const p=Math.min(1,o.got[k]/o.need[k]);return '<div class="ig" title="'+NAME[k]+'">'+ICON[k]+'<div class="pb'+(p>=1?' ok':'')+'" data-k="'+k+'"><i style="width:'+Math.round(p*100)+'%"></i></div></div>'}).join('')+
+ '<div class="tm'+(o.left<=3?' low':'')+'">⏱ '+(fs>0?'Hora punta: no expira':o.left+' giro'+(o.left===1?'':'s'))+'</div></div>'};
+const rail=$('rail');
+const renderRail=(newIdx)=>{rail.innerHTML='<span class="lbl">Comandas</span>'+game.orders.map((o,i)=>ticket(o,i,newIdx&&newIdx.includes(i)?' new':'')).join('')};
+
+/* ---------- HUD ---------- */
+const ui=()=>{$('cred').textContent=fmt(cred);$('betv').textContent=fmt(bet);$('sSpins').textContent=st.spins;$('sBet').textContent=fmt(st.bet);$('sWon').textContent=fmt(st.won);$('sRtp').textContent=st.bet?Math.round(st.won/st.bet*1000)/10+'%':'–';
+ $('bets').querySelectorAll('button').forEach(b=>{b.classList.toggle('on',+b.dataset.b===bet);b.disabled=busy||fs>0});
+ $('spin').disabled=busy||(fs===0&&cred<bet);
+ $('spin').innerHTML='<span><svg viewBox="0 0 24 24"><path d="M4 17c0-5 3.6-9 8-9s8 4 8 9Z" fill="#ffd86a" stroke="#7a4a06" stroke-width="1.4"/><rect x="2.5" y="17" width="19" height="2.6" rx="1.3" fill="#ffd86a" stroke="#7a4a06" stroke-width="1.2"/><rect x="11" y="5" width="2" height="3" rx="1" fill="#7a4a06"/></svg><br>'+(fs>0?'GRATIS':'GIRAR')+'</span>';
+ $('fsbar').classList.toggle('on',fs>0);$('counter').classList.toggle('fs',fs>0);$('fsleft').textContent=fs;$('fswon').textContent=fmt(fsWon)};
+$('bets').insertAdjacentHTML('beforeend',BETS.map(b=>'<button data-b="'+b+'" aria-label="Apostar '+b+'">'+fmt(b)+'</button>').join(''));
+$('bets').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!busy&&!fs){bet=+b.dataset.b;save();ui();renderRail();render(cur)}});
+const banner=async(big,small,ms=900)=>{$('bw').textContent=big;$('bt').textContent=small||'';$('banner').classList.add('on');await sleep(ms);$('banner').classList.remove('on');await sleep(150)};
+
+/* ---------- Giro de rodillos ---------- */
+const reelSpin=(final,isFs)=>new Promise(res=>{const sp=fast?.45:1,start=performance.now(),stops=[];let t=650*sp;for(let c=0;c<COLS;c++){stops.push(t);t+=230*sp}
+ const stopped=Array(COLS).fill(false),landed=Array(COLS).fill(0);let teaseFrom=-1,lastTick=0;
+ const strips=[];for(let c=0;c<COLS;c++){strips[c]=[];for(let r=0;r<ROWS;r++)strips[c][r]=PL.mk(isFs)}
+ const frame=now=>{const el=now-start;let ch=false;
+  for(let c=0;c<COLS;c++)if(!stopped[c]&&el>=stops[c]){stopped[c]=true;landed[c]=now;ch=true;SFX.stop(c);
+   if(final[c].some(x=>x.t==='campana'))SFX.bell(.6);
+   const seen=final.slice(0,c+1).flat(),sc=seen.filter(x=>x.t==='campana').length,pl=seen.filter(x=>x.t==='plato').length;
+   if(teaseFrom<0&&c<COLS-1&&((!isFs&&sc>=3)||(isFs&&sc>=2)||(!isFs&&pl>=4))){teaseFrom=c+1;for(let k=c+1;k<COLS;k++)stops[k]+=(700+(k-c-1)*450)*sp;SFX.tease()}}
+  if(now-lastTick>55){lastTick=now;for(let c=0;c<COLS;c++)if(!stopped[c]){strips[c].pop();strips[c].unshift(PL.mk(isFs))}SFX.tick();ch=true}
+  if(ch){let h='';for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)h+=stopped[c]?cellHTML({...final[c][r],n:0},now-landed[c]<260?'land':''):cellHTML({...strips[c][r],n:0},'blur'+(teaseFrom>=0&&c>=teaseFrom?' tease':''));gridEl.innerHTML=h}
+  if(stopped.every(Boolean)&&now-landed[COLS-1]>260){res();return}
+  requestAnimationFrame(frame)};
+ requestAnimationFrame(frame)});
+
+/* ---------- Banquete (llenar la mesa) ---------- */
+const jpLadder=on=>{const el=$('jp');el.classList.toggle('on',on);if(on)el.innerHTML=[['MINI',20],['MINOR',50],['MAJOR',200],['GRAND',CFG.GRAND]].map(([n,v])=>'<div'+(n==='GRAND'?' class="g"':'')+'><small>'+n+'</small><b>'+fmt(v*bet)+'</b></div>').join('')};
+const hwRender=(B,fresh)=>{let h='';for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const x=B[c][r];h+=x?'<div class="cell locked'+(fresh&&fresh.has(c+','+r)?' new':'')+'">'+ICON.plato+'<span class="cv">'+coinLbl(x.v)+'</span></div>':'<div class="cell empty"></div>'}gridEl.innerHTML=h};
+const banquet=async final=>{const R=PL.banquet(final);let filled=R.start.flat().filter(Boolean).length;
+ AU.level=1;SFX.bonus();$('counter').classList.add('hw');$('hwbar').classList.add('on');jpLadder(true);$('hwrs').textContent=3;$('hwfill').textContent=filled;hwRender(R.start);
+ await banner('¡BANQUETE!',filled+' platos servidos · llena la mesa para el GRAND',1800);
+ for(const rd of R.rounds){$('hwrs').textContent=Math.max(0,rd.fresh.length?3:rd.rs);await sleep(550);const fr=new Set(rd.fresh.map(([c,r])=>c+','+r));hwRender(rd.B,fr);if(fr.size)SFX.coin();$('hwfill').textContent=rd.filled;$('hwrs').textContent=rd.rs;await sleep(fr.size?650:300)}
+ await sleep(400);if(R.full){SFX.big();await banner('¡MESA LLENA!','GRAND: '+fmt(CFG.GRAND*bet)+' créditos',2600)}
+ await banner('+'+fmt(R.tot*bet),'Total del Banquete',1600);
+ AU.level=fs>0?1:0;$('counter').classList.remove('hw');$('hwbar').classList.remove('on');jpLadder(false);render(cur);return R.tot*bet};
+
+/* ---------- Giro completo ---------- */
+const doSpin=async()=>{if(busy)return;const isFs=fs>0;if(!isFs){if(cred<bet)return;cred-=bet;st.bet+=bet;st.spins++}else fs--;
+ busy=true;ui();$('lastw').textContent='0';
+ const before=JSON.parse(JSON.stringify(game.orders));
+ const R=PL.spin(game,isFs,bet);
+ let k=0;
+ for(const s of R.steps){
+  if(s.k==='land')await reelSpin(s.g,isFs);
+  else if(s.k==='ayudante'){SFX.oops();render(s.g,(x,c)=>c===s.c?'mix':'');await banner('¡Uy, la bandeja!','El ayudante llenó una columna de '+NAME[s.t].toLowerCase(),1100)}
+  else if(s.k==='sarten'){SFX.fire();render(s.g,x=>(x.t===s.t||x.t==='sarten')?'burn':'');await banner('¡Se quemó!','Todo el '+NAME[s.t].toLowerCase()+' va directo a tus comandas',1000);await sleep(200)}
+  else if(s.k==='fill'){render(s.g);await sleep(330)}
+  else if(s.k==='win'){k++;SFX.win(k-1);const set=new Set(s.rm);render(s.g,x=>set.has(x.t)?'win':'');$('lastw').textContent=fmt(s.w*bet);await sleep(520);SFX.pop();render(s.g,x=>set.has(x.t)?'pop':'');await sleep(240)}}
+ cur=R.final;render(cur);
+ // Comandas: animar progreso, entregas y clientes que se van
+ const mult=isFs?CFG.FS_COLLECT:1;
+ game.orders.forEach((o,i)=>{});
+ rail.innerHTML='<span class="lbl">Comandas</span>'+before.map((o,i)=>ticket(o,i)).join('');
+ await sleep(60);
+ let anyProg=false;
+ before.forEach((o,i)=>{for(const key in o.need){const add=(R.collected[key]||0)*mult;if(!add)continue;anyProg=true;const g2=Math.min(o.need[key],o.got[key]+add);const bar=rail.querySelector('.tk[data-i="'+i+'"] .pb[data-k="'+key+'"]');if(bar){bar.firstChild.style.width=Math.round(g2/o.need[key]*100)+'%';if(g2>=o.need[key])bar.classList.add('ok')}}});
+ if(anyProg){SFX.collect();await sleep(650)}
+ const changed=[];
+ for(const d of R.done){const el=rail.querySelector('.tk[data-i="'+d.i+'"]');if(el){el.insertAdjacentHTML('beforeend','<div class="stamp ok">¡LISTO!<br>+'+fmt(d.pay)+'</div>');}SFX.serve();changed.push(d.i);await sleep(380)}
+ for(const d of R.expired){const el=rail.querySelector('.tk[data-i="'+d.i+'"]');if(el)el.insertAdjacentHTML('beforeend','<div class="stamp">SE FUE</div>');SFX.expire();changed.push(d.i)}
+ if(changed.length){await sleep(500);changed.forEach(i=>{const el=rail.querySelector('.tk[data-i="'+i+'"]');if(el)el.classList.add(R.done.some(d=>d.i===i)?'done':'gone')});await sleep(700)}
+ renderRail(changed);
+ let w=R.win+R.orderWin;if(!isFs)w+=R.scatPay;
+ cred+=w;st.won+=w;if(isFs)fsWon+=w;$('lastw').textContent=fmt(w);ui();
+ if(R.done.length)await banner('¡Pedido listo!',R.done.map(d=>d.name+' +'+fmt(d.pay)).join(' · '),1300);
+ if(w>=bet*20){SFX.big();await banner('+'+fmt(w),w>=bet*100?'¡Propinón histórico!':'¡Gran propina!',1300)}
+ if(!isFs&&R.scat>=4){SFX.bonus();AU.level=1;render(cur,x=>x.t==='campana'?'lit':'');await banner('¡HORA PUNTA!','10 giros gratis · ingredientes x2, comandas x2, combos x2',1900);fs=10;fsWon=0;renderRail()}
+ if(isFs&&R.scat>=3){SFX.bonus();fs+=5;await banner('+5 GIROS','¡Siguen llegando clientes!',1100)}
+ if(!isFs&&R.platos>=6){const hv=await banquet(cur);cred+=hv;st.won+=hv;$('lastw').textContent=fmt(w+hv)}
+ if(isFs&&fs===0){AU.level=0;renderRail();await banner('Fin de la hora punta','+'+fmt(fsWon)+' créditos',1700)}
+ busy=false;save();ui();
+ if(fs>0)setTimeout(doSpin,fast?250:600)};
+$('spin').onclick=doSpin;
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&$('ov').hidden){e.preventDefault();doSpin()}});
+$('turbo').onclick=()=>{fast=!fast;$('turbo').textContent='Rápido: '+(fast?'sí':'no');$('turbo').setAttribute('aria-pressed',fast)};
+$('reset').onclick=()=>{if(busy||fs)return;cred=1000;st={spins:0,bet:0,won:0};game=PL.newState();save();ui();renderRail()};
+const ov=$('ov');const panel=html=>{$('panel').innerHTML=html+'<div class="center"><button id="close">¡A cocinar!</button></div>';ov.hidden=false;$('close').onclick=()=>ov.hidden=true;$('close').focus()};
+$('info').onclick=()=>panel('<h2>Cómo se juega</h2><ul>'+
+ '<li><b>Paga en cualquier lugar:</b> junta 8 o más ingredientes iguales en cualquier posición. Desaparecen, caen otros y puedes encadenar premios.</li>'+
+ '<li><b>Comandas:</b> cada ingrediente que juntas o se quema se suma a las comandas que lo piden. Completa las 3 barras antes de que se acaben los giros y cobras el plato (x veces tu apuesta promedio).</li>'+
+ '<li><b>Sartén en llamas:</b> quema todo un ingrediente del tablero y lo manda directo a tus comandas.</li>'+
+ '<li><b>Ayudante torpe:</b> se le cae la bandeja y llena su columna con un mismo ingrediente.</li>'+
+ '<li><b>4+ campanas = ¡Hora punta!</b> 10 giros gratis: combos x2, ingredientes x2 para las comandas, platos x2, y los clientes no se van. 3 campanas dan +5 giros.</li>'+
+ '<li><b>6+ platos servidos = Banquete.</b> Los platos se fijan, tienes 3 recargas y cada plato nuevo las reinicia. Valen 1x a 10x, MINI 20x, MINOR 50x o MAJOR 200x. <b>Si llenas la mesa (30 platos): GRAND 1.000x.</b></li></ul>'+
+ '<table class="pt"><thead><tr><th>Ingrediente</th><th>8–9</th><th>10–11</th><th>12–14</th><th>15+</th></tr></thead><tbody>'+PL.ING.map(t=>'<tr><td>'+ICON[t]+' '+NAME[t]+'</td>'+CFG.PAY[t].map(v=>'<td>'+fmt(v)+'x</td>').join('')+'</tr>').join('')+'</tbody></table>'+
+ '<p><b>Recetas:</b> '+CFG.RECIPES.map(r=>r.name+' (x'+r.x+')').join(' · ')+'</p>'+
+ '<div class="facts"><div class="box"><small>RTP teórico</small><b>~96%</b></div><div class="box"><small>Giros con premio</small><b>~39%</b></div><div class="box"><small>Comanda lista</small><b>~1 cada 17 giros</b></div><div class="box"><small>Hora punta</small><b>~1 de 440</b></div><div class="box"><small>Banquete</small><b>~1 de 660</b></div><div class="box"><small>GRAND</small><b>muy raro</b></div></div>');
+render(cur);renderRail();ui();
+const sc=$('steam');if(sc&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const ctx=sc.getContext('2d');const P=[];const rs=()=>{sc.width=innerWidth;sc.height=innerHeight};rs();addEventListener('resize',rs);for(let i=0;i<26;i++)P.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:20+Math.random()*40,v:.3+Math.random()*.5,d:Math.random()*6});
+ const tick=()=>{ctx.clearRect(0,0,sc.width,sc.height);P.forEach(p=>{p.y-=p.v;p.d+=.01;p.x+=Math.sin(p.d)*.5;p.r+=.05;if(p.y<-80){p.y=sc.height+60;p.r=20+Math.random()*30;p.x=Math.random()*sc.width}const a=.06*Math.min(1,p.y/sc.height*1.5);const g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r);g.addColorStop(0,'rgba(255,255,255,'+a+')');g.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.28);ctx.fill()});requestAnimationFrame(tick)};tick()}
+$('mus').onclick=()=>{auInit();setMusic(!AU.musicOn);$('mus').textContent='Música: '+(AU.musicOn?'sí':'no');$('mus').setAttribute('aria-pressed',AU.musicOn)};
+$('snd').onclick=()=>{auInit();setSfx(!AU.sfxOn);$('snd').textContent='Sonidos: '+(AU.sfxOn?'sí':'no');$('snd').setAttribute('aria-pressed',AU.sfxOn)};
+}
+
+</script>
+</body>
+</html>
