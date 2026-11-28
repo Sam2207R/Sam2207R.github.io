@@ -1,11 +1,15 @@
 # ¡Pedido Listo!
 
+🇵🇪 Español · [🇬🇧 English](README.en.md)
+
 **Tragamonedas de práctica con temática de cocina peruana.**
 Concepto, diseño UX/UI y desarrollo: **[Sam2207R](https://github.com/Sam2207R)** · © 2026
 
 ▶️ **Jugar:** https://sam2207r.github.io/pedido-listo/
 
 > Juego de práctica con créditos ficticios. No usa dinero real ni entrega premios.
+
+<p align="center"><a href="https://sam2207r.github.io/pedido-listo/"><img src="captura.jpg" alt="Captura de ¡Pedido Listo!: comandas de ceviche, pachamanca y arroz chaufa sobre una cuadrícula de ingredientes peruanos en 3D" width="480"></a></p>
 
 ## El concepto
 
