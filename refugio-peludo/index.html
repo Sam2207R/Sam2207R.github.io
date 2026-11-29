@@ -466,6 +466,17 @@ body{background:#bfe6ff}
 @media(max-width:640px){.adoptc{bottom:10px;grid-template-columns:1fr}.am-pics{justify-content:center}}
 @media(min-width:641px){.adoptc{left:14px;bottom:14px;transform:translate(0,40px) scale(.9);transform-origin:left bottom;width:min(440px,calc(55% - 20px))}.adoptc.on{transform:none}
  .evt{left:auto;right:14px;bottom:52px;transform:translate(0,160%);width:min(380px,calc(45% - 20px))}.evt.on{transform:none}}
+/* toques confiables en Safari / móvil */
+button,.chip,.care,.famc,.chk,.ibtn,.link,.tile,.buy,.x,svg#map{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#bg,#front,#fxl,.cloud *{pointer-events:none}
+/* antecedentes: texto en bloque, sin columnas superpuestas */
+.fams{gap:12px}
+.famw .flag,.famw .clean{display:block;margin:-3px 8px 0;padding:9px 12px 8px;line-height:1.4;text-align:left;white-space:normal;word-break:normal;overflow-wrap:anywhere}
+.famw .flag svg{display:inline-block;vertical-align:-2px;margin-right:4px}
+.famw .chk{margin:-3px 8px 0;min-height:40px;flex-wrap:wrap}
+.famw .famc{position:relative;z-index:1}
+@media(max-width:640px){.famw .flag,.famw .clean{font-size:13px;margin:-3px 4px 0}.famw .chk{margin:-3px 4px 0;font-size:13px}}
+#map{cursor:pointer}
 
 </style>
 </head>
@@ -1580,9 +1591,14 @@ function hud(){const t=T();$('title').textContent=t.title;document.title=t.title
  $('pausedTag').classList.toggle('on',!!(G.running&&(G.userPause)));$('pausedTag').innerHTML=ICO.pause.replace('<svg','<svg width="14" height="14"')+t.paused;
  $('coinI').innerHTML=ICO.coin;$('coinTxt').textContent=G.endless?G.coins:(save.coins||0)+G.coins;$('coinPill').title=t.coinsL;$('coinPill').setAttribute('aria-label',t.coinsL);if(G.daily){$('coinI').innerHTML=ICO.trophy;$('coinTxt').textContent=G.score;$('coinPill').title=t.scoreL;$('coinPill').setAttribute('aria-label',t.scoreL)}
  $('bPause').innerHTML=G.userPause?ICO.playb:ICO.pause;$('bPause').setAttribute('aria-label',G.userPause?t.resume:t.pause)}
-function renderRoster(){if(!G)return;const t=T();const list=G.pets.filter(p=>p.state!=='leaving').sort((a,b)=>(b.state==='need')-(a.state==='need')||(a.pat/a.max)-(b.pat/b.max));
+function renderRoster(){if(!G)return;const t=T();const list=G.pets.filter(p=>p.state!=='leaving').sort((a,b)=>(b.state==='need')-(a.state==='need')||(b.state==='ready')-(a.state==='ready')||a.id-b.id);
  const r=$('roster');if(!list.length){r.innerHTML='<div class="empty-roster">'+t.rosterEmpty+'</div>';return}
- r.innerHTML=list.map(p=>{const cls=p.state==='need'?'need':p.state==='ready'?'ready':['toCare','caring','back'].includes(p.state)?'busy':'';return '<button class="chip '+cls+'" data-id="'+p.id+'" aria-label="'+p.name+': '+statusTxt(p)+'"><span class="av">'+petSVG(p,moodOf(p))+'</span><span><b>'+p.name+'</b><small><span class="dot"></span>'+statusTxt(p)+'</small></span><span class="bar"><i style="width:'+(p.pat/p.max*100).toFixed(0)+'%"></i></span></button>'}).join('');
+ const em=r.querySelector('.empty-roster');if(em)em.remove();const have=new Map([...r.querySelectorAll('.chip')].map(c=>[+c.dataset.id,c]));const keep=new Set();
+ list.forEach((p,i)=>{const cls=p.state==='need'?'need':p.state==='ready'?'ready':['toCare','caring','back'].includes(p.state)?'busy':'';const st=statusTxt(p),mood=moodOf(p);let c=have.get(p.id);
+  if(!c){c=document.createElement('button');c.dataset.id=p.id;c.innerHTML='<span class="av"></span><span><b></b><small><span class="dot"></span><span class="st"></span></small></span><span class="bar"><i></i></span>';c.querySelector('b').textContent=p.name}
+  c.className='chip '+cls;if(c._m!==mood){c._m=mood;c.querySelector('.av').innerHTML=petSVG(p,mood)}if(c._s!==st){c._s=st;c.querySelector('.st').textContent=st;c.setAttribute('aria-label',p.name+': '+st)}
+  c.querySelector('.bar i').style.width=(p.pat/p.max*100).toFixed(0)+'%';keep.add(p.id);if(r.children[i]!==c)r.insertBefore(c,r.children[i]||null)});
+ for(const [id,c] of have)if(!keep.has(id))c.remove();
  if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#roster')){}}
 $('roster').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){const p=G.pets.find(x=>x.id==b.dataset.id);if(p)centerOn(p);openSheet(+b.dataset.id)}});
 function centerOn(p){const sc=$('mapscroll');if(sc.scrollWidth<=sc.clientWidth)return;const [sx]=iso(p.x,p.y);sc.scrollTo({left:sx/900*sc.scrollWidth-sc.clientWidth/2,behavior:'smooth'})}
@@ -1593,7 +1609,7 @@ function updateCoach(){const c=$('coach');let cp=null,txt=T().coach;if(!save.coa
 
 /* ===== Ficha del animal (panel inferior) ===== */
 let sheetPet=null;
-function openSheet(id){if(!G||!G.running)return;const p=G.pets.find(x=>x.id===id);if(!p||p.state==='leaving')return;sheetPet=p;if(!save.coach&&p.state==='need'){save.coach=true;persist()}if(!save.coachFam&&p.state==='ready'){save.coachFam=true;persist()}
+function openSheet(id){window.__sheetT=performance.now();if(!G||!G.running)return;const p=G.pets.find(x=>x.id===id);if(!p||p.state==='leaving')return;sheetPet=p;if(!save.coach&&p.state==='need'){save.coach=true;persist()}if(!save.coachFam&&p.state==='ready'){save.coachFam=true;persist()}
  renderSheet();$('sheet').classList.add('on');$('scrim').classList.add('on');SFX.open();setTimeout(()=>{const f=$('sheet').querySelector('.care:not(:disabled)')||$('sheet').querySelector('.x');f&&f.focus()},250)}
 function closeSheet(){sheetPet=null;$('sheet').classList.remove('on');$('scrim').classList.remove('on');$('sheet').style.transform=''}
 function renderSheet(fb){const p=sheetPet;if(!p)return;const t=T(),mood=moodOf(p);
@@ -1615,11 +1631,11 @@ $('sheet').addEventListener('click',e=>{if(e.target.closest('.x')||e.target.clos
  if(chooseCare(p,k)){SFX.right();$('sheet').querySelectorAll('.care').forEach(x=>x.disabled=true);b.classList.add('right');const fbE=$('sheet').querySelector('.feedback');fbE.className='feedback good';fbE.textContent=t.right+t.rooms[ROOM[k]].toLowerCase()+' ✓';
   const key=nd+cl,L=save.learned||(save.learned=[]);if(!L.includes(key)){L.push(key);persist();setTimeout(()=>{if(sheetPet!==p)return;$('sheet').querySelectorAll('#sheetBody>.sec').forEach(s=>s.remove());$('sheetBody').insertAdjacentHTML('beforeend',learnHTML(nd,cl,L.length));const gb=$('bGot');gb&&gb.focus();SFX.ready()},650)}else setTimeout(()=>{if(sheetPet===p)closeSheet()},600)}
  else{renderSheet(['bad',t.wrong]);const nb=$('sheet').querySelector('.care:not(:disabled)');nb&&nb.focus()}});
-$('scrim').onclick=closeSheet;
+$('scrim').onclick=()=>{if(performance.now()-(window.__sheetT||0)>400)closeSheet()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheetPet)closeSheet();if(sheetPet&&/^[1-5]$/.test(e.key)&&!e.target.closest('input,textarea')){const b=$('sheet').querySelectorAll('.care')[+e.key-1]||$('sheet').querySelectorAll('.famc')[+e.key-1];if(b&&!b.disabled){e.preventDefault();b.click()}}});
 {let sy=null;$('grab').addEventListener('pointerdown',e=>{sy=e.clientY;$('grab').setPointerCapture(e.pointerId)});$('grab').addEventListener('pointermove',e=>{if(sy===null)return;const d=Math.max(0,e.clientY-sy);$('sheet').style.transition='none';$('sheet').style.transform='translate(-50%,'+d+'px)'});
  $('grab').addEventListener('pointerup',e=>{const d=e.clientY-sy;sy=null;$('sheet').style.transition='';$('sheet').style.transform='';if(d>90)closeSheet()})}
-setInterval(()=>{if(sheetPet&&sheetPet.state!=='need'&&$('sheet').querySelector('.state')&&!$('sheet').querySelector('.fams'))renderSheet()},600);
+setInterval(()=>{if(!(sheetPet&&sheetPet.state!=='need'&&$('sheet').querySelector('.state')&&!$('sheet').querySelector('.fams')))return;const p=sheetPet,k=[p.state,p.done,p.total,moodOf(p),p.trust==null?'':Math.round(p.trust/5)].join('|');if(k===sheetKey)return;sheetKey=k;renderSheet()},600);let sheetKey='';
 
 /* ===== Notificaciones ===== */
 function toast({av,title,sub,kind,icon}){const box=$('toasts');const d=document.createElement('div');d.className='toast'+(kind?' '+kind:'');d.innerHTML='<div class="av'+(icon?' icon':'')+'">'+av+'</div><div><b></b><span></span></div>';d.querySelector('b').textContent=title;d.querySelector('span').textContent=sub||'';box.prepend(d);while(box.children.length>3)box.lastChild.remove();setTimeout(()=>{d.classList.add('out');setTimeout(()=>d.remove(),300)},3600)}
